@@ -35,14 +35,12 @@ public class MenuFuncionesView {
                     MenuMedicosView.mostrar(sistema, scanner);
                     break;
                 case "3":
-                    // Menú para administrar citas médicas [cite: 81]
                     System.out.println("\n[!] En construcción: Módulo de Citas...");
-                    // MenuCitasView.mostrar(sistema, scanner);
+                    MenuCitasView.mostrar(sistema, scanner);
                     break;
                 case "4":
-                    // Menú para administrar Actividad Física [cite: 89]
                     System.out.println("\n[!] En construcción: Módulo de Actividad Física...");
-                    // MenuActividadView.mostrar(sistema, scanner);
+                    MenuActividadView.mostrar(sistema, scanner);
                     break;
                 case "5":
                     System.out.println("\n[!] En construcción: Módulo de Notas de Salud...");

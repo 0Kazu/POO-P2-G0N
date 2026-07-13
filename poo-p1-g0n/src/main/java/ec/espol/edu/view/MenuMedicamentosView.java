@@ -1,6 +1,7 @@
 package ec.espol.edu.view;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -44,24 +45,16 @@ public class MenuMedicamentosView {
                     añadirMedicina(sistema, scanner);
                     break;
                 case "3":
-                    System.out.println("\n[!] En construcción: Eliminar Medicina...");
-                    System.out.print("Presione ENTER para continuar... ");
-                    scanner.nextLine();
+                    eliminarMedicina(sistema, scanner);
                     break;
                 case "4":
-                    System.out.println("\n[!] En construcción: Registrar Toma...");
-                    System.out.print("Presione ENTER para continuar... ");
-                    scanner.nextLine();
+                    registrarToma(sistema, scanner);
                     break;
                 case "5":
-                    System.out.println("\n[!] En construcción: Recarga de Medicina...");
-                    System.out.print("Presione ENTER para continuar... ");
-                    scanner.nextLine();
+                    recargaMedicina(sistema, scanner);
                     break;
                 case "6":
-                    System.out.println("\n[!] En construcción: Recordatorio de recarga...");
-                    System.out.print("Presione ENTER para continuar... ");
-                    scanner.nextLine();
+                    recordatorioRecarga(sistema, scanner);
                     break;
                 case "7":
                     regresar = true;
@@ -74,7 +67,6 @@ public class MenuMedicamentosView {
     }
 
     private static void listarMedicamentos(SistemaControlador sistema, Scanner scanner) {
-        // ... (El código de listar se mantiene exactamente igual que el anterior)
         Perfil perfil = sistema.getPerfilActual();
         
         System.out.println("\n======================================================================");
@@ -121,9 +113,6 @@ public class MenuMedicamentosView {
         scanner.nextLine();
     }
 
-    /**
-     * 1.2. Añadir Medicina (ACTUALIZADO CON SUB-OPCIONES Y HORARIOS)
-     */
     private static void añadirMedicina(SistemaControlador sistema, Scanner scanner) {
         System.out.println("\n======================================================================");
         System.out.println("           SISTEMA DE CONTROL DE MEDICAMENTOS (Versión 1.0)");
@@ -150,17 +139,14 @@ public class MenuMedicamentosView {
         int selPresentacion = pedirOpcionMenu(scanner, "3. Presentación", opPresentacion);
         String presentacion = opPresentacion[selPresentacion - 1];
 
-        // --- LÓGICA DE FRECUENCIA ---
         int selFrecuencia = pedirOpcionMenu(scanner, "4. Frecuencia de consumo", opFrecuencia);
         String frecuencia = opFrecuencia[selFrecuencia - 1];
 
         if (selFrecuencia == 3) {
-            // Opción: Días específicos
             System.out.print("\n   > Seleccione los días (separe con comas, ej: L,Mi,V): ");
             String dias = scanner.nextLine();
-            frecuencia = "Días específicos (" + dias + ")";
+            frecuencia = formatearDiasEspecificos(dias);
         } else if (selFrecuencia >= 4 && selFrecuencia <= 6) {
-            // Opciones: Cada X días/semanas/meses
             System.out.print("\n   > Ingrese el número (X): ");
             String x = scanner.nextLine();
             frecuencia = frecuencia.replace("X", x);
@@ -169,11 +155,9 @@ public class MenuMedicamentosView {
         int selFrecDia = pedirOpcionMenu(scanner, "5. Frecuencia del Día", opFrecDia);
         String frecuenciaDia = opFrecDia[selFrecDia - 1];
 
-        // --- LÓGICA DE HORARIOS ---
         System.out.println("\n6. Configuración de Horarios (Formato 24h):");
         ArrayList<LocalTime> horasAsignadas = new ArrayList<>();
         
-        // El bucle da tantas vueltas como la opción seleccionada (1, 2 o 3 veces al día)
         for (int i = 1; i <= selFrecDia; i++) {
             boolean horaValida = false;
             while (!horaValida) {
@@ -192,12 +176,10 @@ public class MenuMedicamentosView {
         System.out.print("   > Ingrese la cantidad a tomar en cada ocasión (ej: 1 pastilla, 5ml): ");
         String dosis = scanner.nextLine();
 
-        // CREACIÓN Y GUARDADO DEL OBJETO
         Medicamento nuevoMed = new Medicamento(nombre, stock, presentacion, frecuencia, frecuenciaDia, dosis);
-        nuevoMed.setHorasToma(horasAsignadas); // Le inyectamos la lista de horas
+        nuevoMed.setHorasToma(horasAsignadas); 
         sistema.getPerfilActual().getMedicamentos().add(nuevoMed);
 
-        // Formatear las horas para imprimirlas bonito en el resumen
         StringBuilder horasStr = new StringBuilder();
         for (int i = 0; i < horasAsignadas.size(); i++) {
             horasStr.append(horasAsignadas.get(i).toString());
@@ -218,6 +200,153 @@ public class MenuMedicamentosView {
         scanner.nextLine();
     }
 
+    /**
+     * 1.3. Eliminar Medicina
+     */
+    private static void eliminarMedicina(SistemaControlador sistema, Scanner scanner) {
+        System.out.println("\n----------------------------------------------------------------------");
+        System.out.println("[1.3. Eliminar Medicina]");
+        System.out.print("> Ingrese el ID del medicamento a eliminar (Ej. MED-1): ");
+        String idBuscado = scanner.nextLine();
+        
+        Medicamento medEncontrado = null;
+        for (Medicamento m : sistema.getPerfilActual().getMedicamentos()) {
+            if (m.getCodigo().equalsIgnoreCase(idBuscado)) {
+                medEncontrado = m;
+                break;
+            }
+        }
+
+        if (medEncontrado != null) {
+            System.out.print("¿Seguro que desea eliminar " + medEncontrado.getNombre() + "? (S/N): ");
+            if (scanner.nextLine().equalsIgnoreCase("S")) {
+                sistema.getPerfilActual().getMedicamentos().remove(medEncontrado);
+                System.out.println("¡Éxito! Medicamento eliminado.");
+            } else {
+                System.out.println("Operación cancelada.");
+            }
+        } else {
+            System.out.println("[!] No se encontró ningún medicamento con ese ID.");
+        }
+        System.out.print("Presione ENTER para regresar... ");
+        scanner.nextLine();
+    }
+
+    /**
+     * 1.4. Registrar Toma
+     */
+    private static void registrarToma(SistemaControlador sistema, Scanner scanner) {
+        System.out.println("\n----------------------------------------------------------------------");
+        System.out.println("[1.4. Registrar Toma]");
+        System.out.print("> Ingrese el ID del medicamento que acaba de tomar: ");
+        String idBuscado = scanner.nextLine();
+        
+        Medicamento medEncontrado = null;
+        for (Medicamento m : sistema.getPerfilActual().getMedicamentos()) {
+            if (m.getCodigo().equalsIgnoreCase(idBuscado)) {
+                medEncontrado = m;
+                break;
+            }
+        }
+
+        if (medEncontrado != null) {
+            System.out.print("¿Desea registrar la toma con la fecha y hora actual del sistema? (S/N): ");
+            String fecha, hora;
+            
+            if (scanner.nextLine().equalsIgnoreCase("S")) {
+                fecha = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+                hora = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
+            } else {
+                System.out.print("Ingrese la fecha (dd/MM/yyyy): ");
+                fecha = scanner.nextLine();
+                System.out.print("Ingrese la hora (HH:mm): ");
+                hora = scanner.nextLine();
+            }
+            
+            medEncontrado.registrarToma(fecha, hora);
+            System.out.println("¡Éxito! Toma registrada. Stock actual: " + medEncontrado.getCantidadInventario() + " unidades.");
+        } else {
+            System.out.println("[!] No se encontró ningún medicamento con ese ID.");
+        }
+        System.out.print("Presione ENTER para regresar... ");
+        scanner.nextLine();
+    }
+
+    /**
+     * 1.5. Recarga de Medicina
+     */
+    private static void recargaMedicina(SistemaControlador sistema, Scanner scanner) {
+        System.out.println("\n----------------------------------------------------------------------");
+        System.out.println("[1.5. Recarga de Medicina]");
+        System.out.print("> Ingrese el ID del medicamento a recargar: ");
+        String idBuscado = scanner.nextLine();
+        
+        Medicamento medEncontrado = null;
+        for (Medicamento m : sistema.getPerfilActual().getMedicamentos()) {
+            if (m.getCodigo().equalsIgnoreCase(idBuscado)) {
+                medEncontrado = m;
+                break;
+            }
+        }
+
+        if (medEncontrado != null) {
+            System.out.print("¿Cuántas unidades desea agregar al inventario?: ");
+            try {
+                int unidades = Integer.parseInt(scanner.nextLine());
+                if (unidades > 0) {
+                    String fechaHora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm"));
+                    medEncontrado.registrarRecarga(unidades, fechaHora);
+                    System.out.println("¡Éxito! Recarga completada. Nuevo stock: " + medEncontrado.getCantidadInventario() + " unidades.");
+                } else {
+                    System.out.println("[!] La cantidad debe ser mayor a 0.");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("[!] Cantidad inválida.");
+            }
+        } else {
+            System.out.println("[!] No se encontró ningún medicamento con ese ID.");
+        }
+        System.out.print("Presione ENTER para regresar... ");
+        scanner.nextLine();
+    }
+
+    /**
+     * 1.6. Recordatorio de recarga
+     */
+    private static void recordatorioRecarga(SistemaControlador sistema, Scanner scanner) {
+        System.out.println("\n----------------------------------------------------------------------");
+        System.out.println("[1.6. Configurar Alerta de Recarga]");
+        System.out.print("> Ingrese el ID del medicamento para configurar su alerta: ");
+        String idBuscado = scanner.nextLine();
+        
+        Medicamento medEncontrado = null;
+        for (Medicamento m : sistema.getPerfilActual().getMedicamentos()) {
+            if (m.getCodigo().equalsIgnoreCase(idBuscado)) {
+                medEncontrado = m;
+                break;
+            }
+        }
+
+        if (medEncontrado != null) {
+            System.out.print("Ingrese la cantidad mínima (umbral) para que el sistema le avise: ");
+            try {
+                int umbral = Integer.parseInt(scanner.nextLine());
+                if (umbral >= 0) {
+                    medEncontrado.setUmbralAlerta(umbral);
+                    System.out.println("¡Éxito! El sistema le alertará cuando queden " + umbral + " unidades o menos de " + medEncontrado.getNombre() + ".");
+                } else {
+                    System.out.println("[!] El umbral no puede ser negativo.");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("[!] Valor inválido.");
+            }
+        } else {
+            System.out.println("[!] No se encontró ningún medicamento con ese ID.");
+        }
+        System.out.print("Presione ENTER para regresar... ");
+        scanner.nextLine();
+    }
+
     private static int pedirOpcionMenu(Scanner scanner, String titulo, String[] opciones) {
         System.out.println("\n" + titulo + ":");
         for (int i = 0; i < opciones.length; i++) {
@@ -234,5 +363,35 @@ public class MenuMedicamentosView {
             }
         }
         return seleccion;
+    }
+
+    public static String formatearDiasEspecificos (String diasInput) {
+        String[] diasArray = diasInput.split(",");
+        StringBuilder diasFormateados = new StringBuilder();
+        
+        for (int i = 0; i < diasArray.length; i++) {
+            String diaAbrev = diasArray[i].trim().toLowerCase();
+            String diaCompleto = "";
+            
+            switch (diaAbrev) {
+                case "l": diaCompleto = "Lunes"; break;
+                case "ma": diaCompleto = "Martes"; break;
+                case "mi": diaCompleto = "Miércoles"; break;
+                case "j": diaCompleto = "Jueves"; break;
+                case "v": diaCompleto = "Viernes"; break;
+                case "s": diaCompleto = "Sábado"; break;
+                case "d": diaCompleto = "Domingo"; break;
+                default: diaCompleto = diasArray[i].trim();
+            }
+            
+            diasFormateados.append(diaCompleto);
+            
+            if (i < diasArray.length - 2) {
+                diasFormateados.append(", ");
+            } else if (i == diasArray.length - 2) {
+                diasFormateados.append(" y ");
+            }
+        }
+        return diasFormateados.toString();
     }
 }
