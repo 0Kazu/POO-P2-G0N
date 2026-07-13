@@ -1,6 +1,6 @@
 package ec.espol.edu.model;
 
-/* Represetauna entidad del sistema con un ID único */
+/* Represeta una entidad del sistema con un ID único */
 public abstract class Entidad {
     protected String codigo;
 
