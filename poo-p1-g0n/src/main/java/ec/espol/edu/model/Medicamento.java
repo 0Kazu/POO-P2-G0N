@@ -100,6 +100,9 @@ public class Medicamento extends Entidad {
     public void setUmbralAlerta (int umbralAlerta) { this.umbralAlerta = umbralAlerta; }
 
     public ArrayList<String> getHistorialTomas() { return historialTomas; }
+    public void setHistorialTomas(String hora, String fecha) { 
+        historialTomas.add(hora + " en " + fecha);
+    }
 
     // Override obligatorio de Entidad
     @Override

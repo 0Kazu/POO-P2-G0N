@@ -180,10 +180,10 @@ public class MenuMedicamentosView {
             System.out.println("======================================================================");
             System.out.println("¿Está seguro de que desea eliminar permanentenmente el medicamento?");
 
-            System.out.println("[Medicina seleccionada]: ID: " + medEncontrado.getCodigo() + "-" + medEncontrado.getNombre() + "(" + medEncontrado.getPresentacion() + ")");
+            System.out.println("[Medicina seleccionada]: ID: " + medEncontrado.getCodigo() + " - " + medEncontrado.getNombre() + "(" + medEncontrado.getPresentacion() + ")");
             System.out.print("\n¿Confirmar elimimnación? (S/N): ");
             if (scanner.nextLine().equalsIgnoreCase("S")) {
-                System.out.println("Eliminando registro...");
+                System.out.println("\nEliminando registro...");
                 sistema.getPerfilActual().getMedicamentos().remove(medEncontrado);
                 System.out.println("¡Éxito! El medicamento " + medEncontrado.getNombre() + "ha sido removido del sistema.");
             } else {
@@ -192,6 +192,7 @@ public class MenuMedicamentosView {
         } else {
             System.out.println("[!] No se encontró ningún medicamento con ese ID.");
         }
+
         Utilidades.mostrarRegresarMenu(scanner);
     }
 
@@ -220,46 +221,58 @@ public class MenuMedicamentosView {
 
             System.out.println("Medicamento seleccionado: " + medEncontrado.getNombre() + "(Dosis: " + medEncontrado.getDosis() + ")");
 
-            System.out.print("\n¿Desea registrar la toma con la fecha y hora actual del sistema?");
+            System.out.println("\n¿Desea registrar la toma con la fecha y hora actual del sistema?");
             String fechaActual, horaActual;
 
             fechaActual = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
             horaActual = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"));
 
             System.out.println("Fecha actual: " + fechaActual + " | Hora actual: " + horaActual);
-            
+
+            System.out.print("¿Confirmar? (S/N): ");
             
             if (!(scanner.nextLine().equalsIgnoreCase("S"))) {
                 boolean fechaValida = false;
+                DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
                 while (!fechaValida) {
-                    System.out.print("   > Ingrese la fecha de la Toma (DD/MM/AAAA): ");
+                    System.out.print("\n   > Ingrese la fecha de la Toma (DD/MM/AAAA): ");
                     try {
-                        LocalDate fecha = LocalDate.parse(scanner.nextLine());
+                        LocalDate fecha = LocalDate.parse(scanner.nextLine(), formatoFecha);
+                        fechaActual = fecha.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
                         fechaValida = true;
                     } catch (DateTimeParseException e) {
-                        System.out.println("     [!] Error: Formato inválido. Asegúrese de usar DD/MM/AAAA (ej: 08:30).");
+                        System.out.println("     [!] Error: Formato inválido. Asegúrese de usar DD/MM/AAAA (ej: 13/07/2026).");
                     }
                 }
 
                 boolean horaValida = false;
+                DateTimeFormatter formatoHora = DateTimeFormatter.ofPattern("HH:mm");
                 while (!horaValida) {
-                    System.out.print("   > Ingrese la fecha de la Toma (DD/MM/AAAA): ");
+                    System.out.print("   > Ingrese la hora de la Toma (HH:MM): ");
                     try {
-                        LocalDate fecha = LocalDate.parse(scanner.nextLine());
+                        LocalTime hora = LocalTime.parse(scanner.nextLine(), formatoHora);
+                        horaActual = hora.format(DateTimeFormatter.ofPattern("HH:mm"));
                         horaValida = true;
                     } catch (DateTimeParseException e) {
-                        System.out.println("     [!] Error: Formato inválido. Asegúrese de usar DD/MM/AAAA (ej: 08:30).");
+                        System.out.println("     [!] Error: Formato inválido. Asegúrese de usar HH:MM (ej: 08:30).");
                     }
                 }
             }
+            else {
 
-            medEncontrado.registrarToma(fecha, hora);
+                System.out.println("\nGuardando registro en el historial...");
+                System.out.println("Actualizando inventario de la medicina...");
+            }
+
+            medEncontrado.registrarToma(fechaActual, horaActual);
+            medEncontrado.setHistorialTomas(horaActual, fechaActual);
             
-            System.out.println("¡Éxito! Toma registrada correctamente.");
-            System.out.println("-> Detalles: " + medEncontrado.getNombre() + " tomado el " + fecha + "a las " + hora + ".");
+            System.out.println("\n¡Éxito! Toma registrada correctamente.");
+            System.out.println("-> Detalles: " + medEncontrado.getNombre() + " tomado el " + fechaActual + " a las " + horaActual + ".");
             System.out.println("-> Nuevo stock disponible: " + medEncontrado.getCantidadInventario() + ".");
         } else {
-            System.out.println("[!] No se encontró ningún medicamento con ese ID.");
+            System.out.println("\n[!] No se encontró ningún medicamento con ese ID.");
         }
         Utilidades.mostrarRegresarMenu(scanner);
     }
@@ -268,10 +281,15 @@ public class MenuMedicamentosView {
      * 1.5. Recarga de Medicina
      */
     private static void recargaMedicina(SistemaControlador sistema, Scanner scanner) {
-        System.out.println("\n----------------------------------------------------------------------");
-        System.out.println("[1.5. Recarga de Medicina]");
-        System.out.print("> Ingrese el ID del medicamento a recargar: ");
+        Utilidades.imprimirCabecera("1.5. Recarga de Medicina", sistema);Utilidades.listarMedicamentos(sistema.getPerfilActual(), false);
+
+        System.out.print("> Ingrese el ID del medicamento que desea recargar: ");
         String idBuscado = scanner.nextLine();
+
+        System.out.println("\n======================================================================");
+        System.out.println("RECARGA DE INVENTARIO");
+        System.out.println("======================================================================");
+
         
         Medicamento medEncontrado = null;
         for (Medicamento m : sistema.getPerfilActual().getMedicamentos()) {
