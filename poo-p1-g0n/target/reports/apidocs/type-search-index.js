@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html","k":"18"},{"p":"ec.espol.edu","l":"App"},{"p":"ec.espol.edu.model","l":"Entidad"},{"p":"ec.espol.edu.model","l":"Medicamento"},{"p":"ec.espol.edu.model","l":"Perfil"}];updateSearchResults();

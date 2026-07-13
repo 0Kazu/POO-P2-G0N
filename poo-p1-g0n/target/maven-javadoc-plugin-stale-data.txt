@@ -1,0 +1,44 @@
+-J-Duser.language=
+-J-Duser.country=
+@options
+@packages
+--no-fonts
+-encoding
+'UTF-8'
+-protected
+-source
+'17'
+-sourcepath
+'/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/src/main/java'
+-author
+-bottom
+'Copyright &#169; 2026. All rights reserved.'
+-charset
+'UTF-8'
+-d
+'/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs'
+-docencoding
+'UTF-8'
+-doctitle
+'poo-p1-g0n 1.0 API'
+-use
+-version
+-windowtitle
+'poo-p1-g0n 1.0 API'
+ec.espol.edu
+ec.espol.edu.model
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/src/main/java = 1783879802089
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/element-list = 1783885044302
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/overview-tree.html = 1783885044334
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/index.html = 1783885044337
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/allclasses-index.html = 1783885044347
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/allpackages-index.html = 1783885044348
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/module-search-index.js = 1783885044348
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/package-search-index.js = 1783885044349
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/type-search-index.js = 1783885044350
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/member-search-index.js = 1783885044350
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/tag-search-index.js = 1783885044350
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/index-all.html = 1783885044358
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/search.html = 1783885044360
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/overview-summary.html = 1783885044360
+/home/djose/Documentos/GitHub/POO-P2-G0N/poo-p1-g0n/target/reports/apidocs/help-doc.html = 1783885044363
