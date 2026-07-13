@@ -39,6 +39,10 @@ public class Utilidades {
         scanner.nextLine();
     }
 
+    public static void mostrarMedicamentoSeleccionado (Medicamento medicamento){
+        System.out.println("Medicamento seleccionado: " + medicamento.getNombre() + "(Dosis: " + medicamento.getDosis() + ")");
+    }
+
     public static String formatearDiasEspecificos (String diasInput) {
         String[] diasArray = diasInput.split(",");
         StringBuilder diasFormateados = new StringBuilder();

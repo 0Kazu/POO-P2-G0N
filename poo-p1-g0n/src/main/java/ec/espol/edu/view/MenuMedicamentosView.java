@@ -219,7 +219,7 @@ public class MenuMedicamentosView {
             System.out.println("REGISTRANDO TOMA...");
             System.out.println("======================================================================");
 
-            System.out.println("Medicamento seleccionado: " + medEncontrado.getNombre() + "(Dosis: " + medEncontrado.getDosis() + ")");
+            Utilidades.mostrarMedicamentoSeleccionado(medEncontrado);
 
             System.out.println("\n¿Desea registrar la toma con la fecha y hora actual del sistema?");
             String fechaActual, horaActual;
@@ -285,11 +285,6 @@ public class MenuMedicamentosView {
 
         System.out.print("> Ingrese el ID del medicamento que desea recargar: ");
         String idBuscado = scanner.nextLine();
-
-        System.out.println("\n======================================================================");
-        System.out.println("RECARGA DE INVENTARIO");
-        System.out.println("======================================================================");
-
         
         Medicamento medEncontrado = null;
         for (Medicamento m : sistema.getPerfilActual().getMedicamentos()) {
@@ -300,15 +295,26 @@ public class MenuMedicamentosView {
         }
 
         if (medEncontrado != null) {
-            System.out.print("¿Cuántas unidades desea agregar al inventario?: ");
+            System.out.println("\n======================================================================");
+            System.out.println("RECARGA DE INVENTARIO");
+            System.out.println("======================================================================");
+            Utilidades.mostrarMedicamentoSeleccionado(medEncontrado);
+
+            System.out.print("   > Ingrese la cantidad de unidades que va a agregar: ");
             try {
                 int unidades = Integer.parseInt(scanner.nextLine());
                 if (unidades > 0) {
-                    String fechaHora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm"));
-                    medEncontrado.registrarRecarga(unidades, fechaHora);
-                    System.out.println("¡Éxito! Recarga completada. Nuevo stock: " + medEncontrado.getCantidadInventario() + " unidades.");
+                    System.out.print("¿Confirmar el ingreso de " + unidades + " a " + medEncontrado.getNombre() + "? (S/N): ");
+                    if ((scanner.nextLine().equalsIgnoreCase("S"))) {
+                        String fechaHora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy - HH:mm"));
+                        medEncontrado.registrarRecarga(unidades, fechaHora);
+                        System.out.println("\n¡Éxito! Recarga completada. Nuevo stock: " + medEncontrado.getCantidadInventario() + " unidades.");
+                    }
+                    else{
+                        System.out.println("Operación cancelada");
+                    }
                 } else {
-                    System.out.println("[!] La cantidad debe ser mayor a 0.");
+                    System.out.println("[!] La cantidad de unidades debe ser mayor a 0.");
                 }
             } catch (NumberFormatException e) {
                 System.out.println("[!] Cantidad inválida.");
@@ -316,8 +322,7 @@ public class MenuMedicamentosView {
         } else {
             System.out.println("[!] No se encontró ningún medicamento con ese ID.");
         }
-        System.out.print("Presione ENTER para regresar... ");
-        scanner.nextLine();
+        Utilidades.mostrarRegresarMenu(scanner);
     }
 
     /**
